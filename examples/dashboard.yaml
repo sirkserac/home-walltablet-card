@@ -1,0 +1,127 @@
+# Example: a wall tablet dashboard with the Home Wall Tablet card.
+# Create a new dashboard, open the raw configuration editor and paste this.
+# Replace the entity ids with your own. Created by KC•NOVA.
+
+views:
+  - title: Home
+    path: home
+    type: panel
+    cards:
+      - type: custom:home-walltablet-card
+        layout: tablet          # use "phone" for a phone dashboard
+        # language: en          # en, nl, fr or de; default: the language of Home Assistant
+        entities:
+          weather: weather.home
+          indoor_temp: climate.living_room
+          outdoor_temp: sensor.outdoor_temperature
+          heating: climate.living_room
+          heating_screen: climate
+        home:
+          attention:
+            - entity: binary_sensor.front_door
+              label: Front door
+            - entity: binary_sensor.back_door
+              label: Back door
+            - entity: alarm_control_panel.home
+              label: Alarm
+              warn_states: [triggered, pending]
+              warn_text: Alarm is going off
+          status:
+            - entity: alarm_control_panel.home
+              label: Alarm
+              icon: mdi:shield-home
+            - entity: lock.front_door
+              label: Front door
+              icon: mdi:lock
+            - entity: sensor.house_power
+              label: House
+              icon: mdi:home-lightning-bolt
+              kw: true
+          quick:
+            - entity: script.all_lights_off
+              label: All lights off
+              icon: mdi:lightbulb-group-off
+              confirm: true
+            - entity: scene.dinner
+              label: Dinner
+              icon: mdi:silverware-fork-knife
+        rooms:
+          - key: living
+            label: Living room
+            icon: mdi:sofa
+            group: Ground floor
+            chips:
+              - type: lights
+              - type: climate
+                entity: climate.living_room
+            sections:
+              - kind: tiles
+                title: Lights
+                role: lights
+                items:
+                  - entity: light.living_ceiling
+                    label: Ceiling
+                    icon: mdi:ceiling-light
+                  - entity: light.living_floor_lamp
+                    label: Floor lamp
+                    icon: mdi:floor-lamp
+              - kind: tiles
+                title: Devices
+                role: devices
+                items:
+                  - entity: media_player.living_room
+                    label: Speaker
+                    icon: mdi:speaker
+                  - entity: cover.living_blinds
+                    label: Blinds
+                    icon: mdi:blinds
+                    on_text: Open
+                    off_text: Closed
+              - kind: stats
+                title: Climate
+                col: right
+                items:
+                  - entity: climate.living_room
+                    label: Thermostat
+                    icon: mdi:thermostat
+          - key: kitchen
+            label: Kitchen
+            icon: mdi:silverware-fork-knife
+            group: Ground floor
+            chips:
+              - type: lights
+            sections:
+              - kind: tiles
+                title: Lights
+                role: lights
+                items:
+                  - entity: light.kitchen
+                    label: Kitchen
+                    icon: mdi:ceiling-light
+              - kind: todo
+                title: Shopping list
+                entity: todo.shopping_list
+                col: right
+          - key: climate
+            label: Climate
+            icon: mdi:radiator
+            sections:
+              - kind: hero
+                entity: climate.living_room
+                label: Heating
+                icon: mdi:radiator
+                on_states: [heat]
+                right_entity: sensor.outdoor_temperature
+                right_label: Outdoor
+          - key: energy
+            label: Energy
+            icon: mdi:lightning-bolt
+            sections:
+              - kind: card          # any Home Assistant card
+                card:
+                  type: energy-distribution
+        doorbell:
+          visitor: binary_sensor.doorbell_visitor
+          camera: camera.doorbell
+          lock: lock.front_door
+          lock_control: false     # true lets the pop-up unlock the door (always two taps)

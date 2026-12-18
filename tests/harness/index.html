@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8">
+<style>html,body{margin:0;background:#111;height:100%}#wrap{height:100%}</style>
+<script>
+/* Minimal stand-ins for the Home Assistant elements the card uses. */
+customElements.define("ha-card", class extends HTMLElement { connectedCallback() { this.style.display = "block"; } });
+customElements.define("ha-icon", class extends HTMLElement {});
+window.calls = []; window.events = []; window.created = [];
+window.loadCardHelpers = () => Promise.resolve({ createCardElement: (cfg) => { created.push(cfg); const el = document.createElement("div"); el.className = "embedded"; el.textContent = "embedded:" + cfg.type; return el; } });
+window.makeCard = function (cfg, states, lang) {
+  document.getElementById("wrap").innerHTML = "";
+  const c = document.createElement("home-walltablet-card");
+  c.setConfig(cfg);
+  document.getElementById("wrap").appendChild(c);
+  c.addEventListener("hass-more-info", e => events.push(["more", e.detail.entityId]));
+  window.hassObj = { states: states || {}, language: lang || "en", locale: { language: lang || "en" }, user: { is_admin: false },
+    callService: (d, s, data) => { calls.push([d, s, data]); return Promise.resolve(); } };
+  c.hass = hassObj;
+  window.card = c;
+  return c;
+};
+</script>
+<script src="../../dist/home-walltablet-card.js"></script>
+</head><body><div id="wrap"></div></body></html>
